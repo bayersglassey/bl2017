@@ -1,0 +1,1 @@
+csc src/main.scm -o bin/main

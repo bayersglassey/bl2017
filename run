@@ -1,0 +1,1 @@
+./compile && rlwrap ./bin/main
