@@ -1,1 +1,1 @@
-./compile && rlwrap ./bin/main
+(./compile "$*") && (rlwrap ./bin/main)

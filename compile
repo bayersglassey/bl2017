@@ -1,1 +1,7 @@
-csc src/main.scm -o bin/main
+if ! [[ "$1" ]]; then
+    src_file="src/main.scm"
+else
+    src_file="$1"
+fi
+csc "$src_file" -o bin/main
+exit
