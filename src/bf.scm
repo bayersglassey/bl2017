@@ -8,51 +8,48 @@
 
 (define DEFAULT-STACK-SIZE 30000)
 
-(define-record-type :bf-state
-    (construct-bf-state cp sp stack)
-    bf-state?
-    (cp bf-state-cp bf-state-cp-set!)
-    (sp bf-state-sp bf-state-sp-set!)
-    (stack bf-state-stack bf-state-stack-set!)
-)
 
-(define (make-bf-state stack-size)
-    (when (not stack-size) (set! stack-size DEFAULT-STACK-SIZE))
-    (construct-bf-state 0 0 (make-vector stack-size 0))
-)
-
-
-(define-record-type :bf-parser
-    (construct-bf-parser text text-index)
-    bf-parser?
-    (text bf-state-text)
-    (text-index bf-state-text-index bf-state-text-index-set!)
-)
-
-(define (make-bf-parser text)
-    (construct-bf-parser text 0)
-)
-
-
-
-(define (bf-parser-parse parser)
-    (define text (bf-parser-text parser))
-    (define index (bf-parser-index parser))
-    (if (< index (string-length text))
-        (begin
-            (define c (string-ref text index))
-            (case c
-                ((#\+ #\- #\< #\> #\. #\,) (bf-op c))
-                ((#\[) )
-            )
-        )
-        '()
+(define (make-bf-state)
+    (define stack-size DEFAULT-STACK-SIZE)
+    (define cp 0)
+    (define sp 0)
+    (define stack (make-vector stack-size 0))
+    (make-object
+        (method ('cp) cp)
+        (method ('cp= val) (set! cp val))
+        (method ('sp) sp)
+        (method ('sp= val) (set! sp val))
+        (method ('stack) stack)
     )
 )
 
+
+(define (make-bf-parser text)
+    (define text-index 0)
+    (make-object
+        (method ('text) text)
+        (method ('text-index) text-index)
+        (method ('text-index= val) (set! text-index val))
+        (method ('parse) 4)
+        #;(method ('parse)
+            (if (< text-index (string-length text))
+                (begin
+                    (define c (string-ref text text-index))
+                    (case c
+                        ((#\+ #\- #\< #\> #\. #\,) (bf-op c))
+                        ((#\[) )
+                    )
+                )
+                '()
+            )
+        )
+    )
+)
+
+
 (define (bf-parse line)
     (define parser (make-bf-parser line))
-    (bf-parser-parse parser)
+    (parser'parse)
 )
 
 
@@ -66,7 +63,7 @@
 (let loop
     (
         (ok #t)
-        (state (make-bf-state #f))
+        (state (make-bf-state))
     )
     (define line (read-line))
     (if (equal? line "exit")
@@ -76,7 +73,7 @@
             (define code (bf-parse line))
             (define result (bf-eval code state))
             (display-line "Result: " result)
-            (loop ok)
+            (loop ok state)
         )
     )
 )
