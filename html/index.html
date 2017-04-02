@@ -1,0 +1,142 @@
+<html>
+<head>
+    <title>Brain Love</title>
+</head>
+<body>
+    <div>
+        <h1>Introduction to BL and BF</h1>
+        <p>
+            Brain Love is a programming language based on another which, for brevity and family-friendliness, we will refer to as BF.
+            BF programs consist of all strings of the following symbols:
+        </p>
+        <pre>+ - &lt; &gt; . , [ ]</pre>
+        <p>
+            Each symbol represents an instruction; executing a program consists of executing its instructions consecutively (except for [ and ], which have special behaviour).
+            
+        </p>
+    </div>
+    <div>
+        <h1>BL for people who already know about BF</h1>
+        <p>
+            Brain Love is BF together with a preprocessor based on the lambda calculus.
+            Functions can be defined via lambda abstraction, and there are also some built-in operators on BF code which would be impossible to define in pure lambda calculus.
+        </p>
+        <div>
+            <h2>Grouping (Parentheses)</h2>
+            <p>
+                Code can be grouped using parentheses. This is purely syntactical:
+            </p>
+            <pre>(+++)([-])(---) = +++[-]---</pre>
+            <pre>(x) = x</pre>
+            <p>
+                Parentheses and brackets must be properly matched. The following are syntax errors:
+            </p>
+            <pre>[(] [)] ([) (])</pre>
+            <p>
+                The &quot;empty program&quot;, which does nothing, can be represented by empty parentheses:
+            </p>
+            <pre>()</pre>
+        </div>
+        <div>
+            <h2>Functions (abstraction &amp; application)</h2>
+            <p>
+                The lambda abstraction &lambda;x.body is written in BL as:
+            </p>
+            <pre>x:body</pre>
+            <p>
+                Abstraction is right-associative:
+            </p>
+            <pre>x:y:body = x:(y:body)</pre>
+            <p>
+                Function application is denoted by concatenation, and is left-associative. Note that names cannot start with a number, so 2f denotes the application of 2 to f (that is, 2(f)).
+            </p>
+            <pre>2+ = 2(+)</pre>
+            <pre>2f = 2(f)</pre>
+            <pre>2f+ = (2f)+ = 2(f)(+)</pre>
+            <pre>f2 = f2</pre>
+            <pre>x_2_y = x_2_y</pre>
+            <p>
+                Since variables can represent functions or code, it's not clear whether f+ represents program concatenation or function application.
+                We therefore specify that concatenation without intervening whitespace always denotes function application,
+                and concatenation with intervening whitespace always denotes program concatenation.
+                The exception to this rule is concatenation of code literals, which always denotes program concatenation.
+            </p>
+            <p>Examples of program concatenation:</p>
+            <pre>++</pre>
+            <pre>(+)+</pre>
+            <pre>+(+)</pre>
+            <pre>(+)(+)</pre>
+            <pre>+ +</pre>
+            <pre>x +</pre>
+            <pre>+ x</pre>
+            <pre>x x</pre>
+            <p>Examples of function application:</p>
+            <pre>x+</pre>
+            <pre>2x</pre>
+            <pre>x(y)</pre>
+            <pre>(x)y</pre>
+            <pre>(x)(y)</pre>
+            <p>Syntax errors:</p>
+            <pre>+3</pre>
+            <pre>+x</pre>
+        </div>
+        <div>
+            <h2>Operators</h2>
+            <p>
+                We will call any function which always returns BF code (as opposed to another function) an &quot;operator&quot;.
+                BL has some predefined operators, which would be impossible to write directly as lambda abstractions, since they examine BF code.
+                These predefined operators are:
+            </p>
+            <pre>~ N * @ (where N is any integer, with negatives represented as ~N)</pre>
+            <p>
+                They are defined as follows:
+            </p>
+            <div>
+                <h3>Repeat (N where N is any whole number)</h3>
+                <pre>N(x) = () if N is 0, otherwise (x (N-1)(x))</pre>
+                <p>That is,</p>
+                <pre>0x = ()</pre>
+                <pre>1x = x</pre>
+                <pre>2x = x x</pre>
+                <pre>...</pre>
+                <p>
+                    Example:
+                </p>
+                <pre>3+ = +++</pre>
+                <pre>(~3).&lt;+ = .&gt;+.&gt;+.&gt;+</pre>
+            </div>
+            <div>
+                <h3>Reverse (~)</h3>
+                <pre>~&lt; = &gt;</pre>
+                <pre>~&gt; = &lt;</pre>
+                <pre>~x = x (when x is an instruction other than &lt; or &gt;)</pre>
+                <pre>~(x y) = ~x ~y</pre>
+                <pre>~f = x:~f(x) (Note that e.g. ~(3) is therefore not ~3, but rather x:~(3x) &mdash; which behaves similarly)</pre>
+                <p>
+                    Example:
+                </p>
+                <pre>~&lt;.&gt; = &gt;.&lt;</pre>
+                <pre>~[-&gt;[-&gt;+]]&lt;&lt; = [-&lt;[-&lt;+]]&gt;&gt;</pre>
+            </div>
+            <div>
+                <h3>Stretch (*)</h3>
+                <pre>N*&lt; = N&lt;</pre>
+                <pre>N*&gt; = N&gt;</pre>
+                <pre>N*x = x (when x is an instruction other than &lt; or &gt;)</pre>
+                <pre>N*(x y) = N*x N*y</pre>
+                <pre>N*f = x:N*f(x) (Note that e.g. 2*(3) is therefore not 6, but rather x:2*3x)</pre>
+                <p>
+                    Example:
+                </p>
+                <pre>2*&lt;.&gt; = &lt;&lt;.&gt;&gt;</pre>
+                <pre>2*[-&gt;[-&gt;+]]&lt;&lt; = [-&gt;&gt;[-&gt;&gt;+]]&lt;&lt;&lt;&lt;</pre>
+                <pre>(~3)@.&lt;+ = .&gt;&gt;&gt;+</pre>
+                <p>
+                    TODO: Is x*y allowed?.. or is the number part of the operator itself (N* as opposed to *)?..
+                    If we allow * we should presumably have one for addition, too. (x&y)?..
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
