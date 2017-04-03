@@ -7,48 +7,112 @@
         <h1>Introduction to BL and BF</h1>
         <p>
             Brain Love is a programming language based on another which, for brevity and family-friendliness, we will refer to as BF.
+            <br>
             BF programs consist of all strings of the following symbols:
         </p>
         <pre>+ - &lt; &gt; . , [ ]</pre>
         <p>
-            Each symbol represents an instruction; executing a program consists of executing its instructions consecutively (except for [ and ], which have special behaviour).
-            
+            Each symbol represents an instruction.
+            <br>
+            Executing a program consists of executing its instructions consecutively (except for [ and ], which have special behaviour).
         </p>
     </div>
     <div>
         <h1>BL for people who already know about BF</h1>
         <p>
-            Brain Love is BF together with a preprocessor based on the lambda calculus.
-            Functions can be defined via lambda abstraction, and there are also some built-in operators on BF code which would be impossible to define in pure lambda calculus.
+            Brain Love is a variant of the lambda calculus which includes BF programs as atomic values.
+            <br>
+            Alternatively, you could describe (and implement) it as a preprocessor for a BF compiler or interpreter.
         </p>
+        <div>
+            <h2>Programs and Code</h2>
+            <p>
+                In BL, programs are completely defined by their behaviour.
+                <br>
+                Programs are specified by writing code, but that code is not part of their value.
+                <br>
+                Therefore, there are no functions for inspecting a programs' code, only functions for combining and transforming programs.
+                <br>
+                Programs are equal if they have the same behaviour given any starting stack and input stream.
+                <br>
+                Due to the Halting Problem, testing for program equality is not possible in BL itself.
+                <br>
+                But we can write p = q when discussing the BL programs p and q, if we know they are the same.
+                <br>
+                For example, the following is true (though not valid BL syntax):
+            </p>
+            <pre>++- = +</pre>
+            <p>
+                The following is true for BF implementations which allow negative numbers:
+            </p>
+            <pre>--+ = -</pre>
+        </div>
         <div>
             <h2>Grouping (Parentheses)</h2>
             <p>
-                Code can be grouped using parentheses. This is purely syntactical:
+                BL code can be grouped using parentheses. This is purely syntactical.
             </p>
             <pre>(+++)([-])(---) = +++[-]---</pre>
             <pre>(x) = x</pre>
             <p>
-                Parentheses and brackets must be properly matched. The following are syntax errors:
+                All bracketed or parenthesized code must be valid BL code.
+                <br>
+                In other words, parentheses and brackets must be properly matched.
+                <br>
+                The following are syntax errors:
             </p>
-            <pre>[(] [)] ([) (])</pre>
+            <pre>[(]</pre>
+            <pre>[)]</pre>
+            <pre>([)</pre>
+            <pre>(])</pre>
             <p>
-                The &quot;empty program&quot;, which does nothing, can be represented by empty parentheses:
+                The &quot;empty program&quot;, which does nothing, can be represented as:
             </p>
             <pre>()</pre>
         </div>
         <div>
+            <h2>Program concatenation</h2>
+            <p>
+                The concatenation of two programs P and Q is a program which behaves as P until it would have terminated,
+                but then continues as Q, without resetting the stack or input/output streams.
+                <br>
+                The program concatenation operator is denoted by whitespace, which is optional only if both operands are BF instructions.
+                <br>
+                Examples:
+            </p>
+            <pre>++</pre>
+            <pre>+ +</pre>
+            <pre>x +</pre>
+            <pre>+ x</pre>
+            <pre>x y</pre>
+            <p>
+                The following are syntax errors:
+            </p>
+            <pre>(+)+</pre>
+            <pre>+(+)</pre>
+            <pre>(+)(+)</pre>
+            <p>
+                Concatenation is an error if either operand is not a program. The following are errors:
+            </p>
+            <pre>+x:y</pre>
+            <pre>++x-- (if x is not a program)</pre>
+            <pre>&gt; 3 &gt;</pre>
+        </div>
+        <div>
             <h2>Functions (abstraction &amp; application)</h2>
             <p>
-                The lambda abstraction &lambda;x.body is written in BL as:
+                The lambda abstraction &lambda;x.p is written in BL as:
             </p>
-            <pre>x:body</pre>
+            <pre>x:p</pre>
             <p>
-                Abstraction is right-associative:
+                Abstraction is right-associative and of lower precedence than application:
             </p>
-            <pre>x:y:body = x:(y:body)</pre>
+            <pre>x:y:p = x:(y:p)</pre>
+            <pre>x:3+ = x:(3+)</pre>
             <p>
-                Function application is denoted by concatenation, and is left-associative. Note that names cannot start with a number, so 2f denotes the application of 2 to f (that is, 2(f)).
+                Function application is denoted by concatenation without intervening whitespace, and is left-associative.
+                <br>
+                Note that names cannot start with a number, so 2f denotes the application of 2 to f (that is, 2(f)).
             </p>
             <pre>2+ = 2(+)</pre>
             <pre>2f = 2(f)</pre>
@@ -57,19 +121,13 @@
             <pre>x_2_y = x_2_y</pre>
             <p>
                 Since variables can represent functions or code, it's not clear whether f+ represents program concatenation or function application.
+                <br>
                 We therefore specify that concatenation without intervening whitespace always denotes function application,
+                <br>
                 and concatenation with intervening whitespace always denotes program concatenation.
+                <br>
                 The exception to this rule is concatenation of code literals, which always denotes program concatenation.
             </p>
-            <p>Examples of program concatenation:</p>
-            <pre>++</pre>
-            <pre>(+)+</pre>
-            <pre>+(+)</pre>
-            <pre>(+)(+)</pre>
-            <pre>+ +</pre>
-            <pre>x +</pre>
-            <pre>+ x</pre>
-            <pre>x x</pre>
             <p>Examples of function application:</p>
             <pre>x+</pre>
             <pre>2x</pre>
@@ -81,37 +139,61 @@
             <pre>+x</pre>
         </div>
         <div>
+            <h2>Integers</h2>
+            <p>
+                Integers are written as a series of digits, possibly preceded by + or -.
+                <br>
+                This notation would conflict with that for program concatenation, except that integers aren't programs, and therefore can't be concatenated.
+                <br>
+                So for instance, -3 cannot mean the concatenation of - and 3 &mdash; it can only mean negative 3.
+            </p>
+            <pre>N(x) = () if N is 0, ~(-N)(x) if N&lt;0, (x (N-1)(x)) otherwise</pre>
+            <p>That is,</p>
+            <pre>0x = ()</pre>
+            <pre>1x = x</pre>
+            <pre>2x = x x</pre>
+            <pre>...</pre>
+            <pre>-2x = ~(x x)</pre>
+            <p>
+                Example:
+            </p>
+            <pre>3+ = +++</pre>
+            <pre>-3.&lt;+ = .&gt;+.&gt;+.&gt;+</pre>
+            <p>
+                Integers are &quot;labelled functions&quot;.
+                <br>
+                That is, they act as regular functions, but also have a unique identity which can be detected by certain other functions.
+                <br>
+                For instance, the behaviour of 2 as a function is the same as that of x:(x x), yet:
+            </p>
+            <pre>2+3 = 5</pre>
+            <pre>(x:(x x))+3 is undefined</pre>
+            <p>
+                Despite this, we will usually say that functions f and g are equal if their behaviour is equal.
+                <br>
+                Integers support the following 
+            </p>
+        </div>
+        <div>
             <h2>Operators</h2>
             <p>
                 We will call any function which always returns BF code (as opposed to another function) an &quot;operator&quot;.
+                <br>
                 BL has some predefined operators, which would be impossible to write directly as lambda abstractions, since they examine BF code.
-                These predefined operators are:
+                <br>
+                These predefined operators are the integers, and:
             </p>
-            <pre>~ N * @ (where N is any integer, with negatives represented as ~N)</pre>
+            <pre>~ * @</pre>
             <p>
                 They are defined as follows:
             </p>
             <div>
-                <h3>Repeat (N where N is any whole number)</h3>
-                <pre>N(x) = () if N is 0, otherwise (x (N-1)(x))</pre>
-                <p>That is,</p>
-                <pre>0x = ()</pre>
-                <pre>1x = x</pre>
-                <pre>2x = x x</pre>
-                <pre>...</pre>
-                <p>
-                    Example:
-                </p>
-                <pre>3+ = +++</pre>
-                <pre>(~3).&lt;+ = .&gt;+.&gt;+.&gt;+</pre>
-            </div>
-            <div>
                 <h3>Reverse (~)</h3>
                 <pre>~&lt; = &gt;</pre>
                 <pre>~&gt; = &lt;</pre>
-                <pre>~x = x (when x is an instruction other than &lt; or &gt;)</pre>
+                <pre>~x = x (When x is an instruction other than &lt; or &gt;)</pre>
                 <pre>~(x y) = ~x ~y</pre>
-                <pre>~f = x:~f(x) (Note that e.g. ~(3) is therefore not ~3, but rather x:~(3x) &mdash; which behaves similarly)</pre>
+                <pre>~f = x:~f(x) (When f is a function. &mdash; Note that e.g. ~(3) is therefore not ~3, but rather x:~(3x))</pre>
                 <p>
                     Example:
                 </p>
@@ -120,23 +202,44 @@
             </div>
             <div>
                 <h3>Stretch (*)</h3>
-                <pre>N*&lt; = N&lt;</pre>
-                <pre>N*&gt; = N&gt;</pre>
-                <pre>N*x = x (when x is an instruction other than &lt; or &gt;)</pre>
-                <pre>N*(x y) = N*x N*y</pre>
-                <pre>N*f = x:N*f(x) (Note that e.g. 2*(3) is therefore not 6, but rather x:2*3x)</pre>
+                <pre>f*&lt; = f&lt;</pre>
+                <pre>f*&gt; = f&gt;</pre>
+                <pre>f*x = x (When x is an instruction other than &lt; or &gt;)</pre>
+                <pre>f*(x y) = f*x f*y</pre>
+                <pre>f*g = x:f*g(x) (When f is a function. &mdash; Note that e.g. 2*(3) is therefore not 6, but rather x:2*3x)</pre>
                 <p>
                     Example:
                 </p>
                 <pre>2*&lt;.&gt; = &lt;&lt;.&gt;&gt;</pre>
                 <pre>2*[-&gt;[-&gt;+]]&lt;&lt; = [-&gt;&gt;[-&gt;&gt;+]]&lt;&lt;&lt;&lt;</pre>
                 <pre>(~3)@.&lt;+ = .&gt;&gt;&gt;+</pre>
+            </div>
+            <div>
+                <h3>Offset (@)</h3>
+                <pre>f@x = f x ~f</pre>
                 <p>
-                    TODO: Is x*y allowed?.. or is the number part of the operator itself (N* as opposed to *)?..
-                    If we allow * we should presumably have one for addition, too. (x&y)?..
+                    It's very common in BF to see code nested between &quot;opposite&quot; effects.
+                    <br>
+                    The offset operator is intended to make the opposing nature of the effects clearer.
+                    <br>
+                    Examples:
                 </p>
+                <pre>&lt;&lt;&lt;+&gt;&gt;&gt; = &lt;&lt;&lt;@+</pre>
+                <pre>&gt;[&gt;]+[-body][&lt;]&lt; = &gt;@[&gt;]@+[-body]</pre>
             </div>
         </div>
+    </div>
+    <div>
+        <h1>Running arbitrary &quot;CPU bound&quot; BF programs on the same tape</h1>
+        <p>
+            A &quot;CPU bound&quot; BF program is one which does no input or output.
+            <br>
+            It simply processes the data it finds on the tape.
+            <br>
+            If we assign two such BF programs to the variables p and q, then the programs 2*p and +@2*q can run on the same tape,
+            without interfering with each other.
+            <br>
+        </p>
     </div>
 </body>
 </html>
