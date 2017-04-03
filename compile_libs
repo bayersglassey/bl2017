@@ -1,0 +1,9 @@
+src_files=$(ls src/lib/*.scm)
+
+for src_file in $src_files
+do
+    src_file_no_ext=$(basename "$src_file" .scm)
+    csc -library "$src_file" -o "lib/$src_file_no_ext.import.so"
+done
+
+exit

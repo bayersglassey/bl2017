@@ -4,7 +4,11 @@
 (use extras)
 
 (load "src/utils.scm")
-(load "src/oop.scm")
+(load "src/lib/oop.scm")
+(import oop)
+
+
+
 
 (define DEFAULT-STACK-SIZE 30000)
 

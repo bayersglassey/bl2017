@@ -1,7 +1,11 @@
+
 if ! [[ "$1" ]]; then
     src_file="src/main.scm"
 else
     src_file="$1"
 fi
-csc "$src_file" -o bin/main
+
+csc -I lib "$src_file" -o bin/main
+#csc -extend lib/oop.so "$src_file" -o bin/main
+
 exit
