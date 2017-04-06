@@ -30,20 +30,23 @@
 (define lexer-token-rx
     (irregex '
         (or
-            ("+-<>.,[]():@$=") ; symbol
-            (+ space) ; whitespace
-            (+ digit) ; whole number
-            (: #\" (*? (or (: #\\ any) any)) #\") ; string
-            (: ";" (*? any) eol) ; comment
-            (:(+(/ "azAZ__"))(*(/ "09azAZ__"))) ; name
+            (=> symbol ("+-<>.,[]():@$="))
+            (=> space (+ space))
+            (=> number (+ digit))
+            (=> string (: #\" (*? (or (: #\\ any) any)) #\"))
+            (=> comment (: ";" (*? any) eol))
+            (=> name (:(+(/ "azAZ__"))(*(/ "09azAZ__"))))
         )
     )
 )
 
 (define (make-bf-lexer text)
     (define tokens (irregex-extract lexer-token-rx text))
+    (define original-tokens tokens)
     (define token "")
     (make-object self
+        (method ('tokens) tokens)
+        (method ('original-tokens) original-tokens)
         (method ('token) token)
         (method ('get-token)
             (set! token
@@ -89,7 +92,7 @@
                     ((#\;) 'comment)
                 )
             )
-            token ; ok do a loop or something
+            (string-intersperse (lexer 'original-tokens) " ") ; debuuuuug lol
         )
     )
 )
