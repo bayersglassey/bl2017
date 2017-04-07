@@ -27,10 +27,12 @@
     )
 )
 
+
 (define lexer-token-rx
     (irregex '
         (or
-            (=> symbol ("+-<>.,[]():@$="))
+            (=> bf-op ("+-<>.,"))
+            (=> bl-op ("()$:@="))
             (=> space (+ space))
             (=> number (+ digit))
             (=> string (: #\" (*? (or (: #\\ any) any)) #\"))
@@ -40,59 +42,148 @@
     )
 )
 
-(define (make-bf-lexer text)
-    (define tokens (irregex-extract lexer-token-rx text))
-    (define original-tokens tokens)
-    (define token "")
-    (make-object self
-        (method ('tokens) tokens)
-        (method ('original-tokens) original-tokens)
-        (method ('token) token)
-        (method ('get-token)
-            (set! token
-                (if (pair? tokens)
-                    (begin
-                        (define token (car tokens))
-                        (set! tokens (cdr tokens))
-                        token
-                    )
-                    ""
+(define (lexer-find-match-name match)
+    (let loop
+        ((pairs (irregex-names lexer-token-rx)))
+        (if (pair? pairs)
+            (begin
+                (define pair (car pairs))
+                (define name (car pair))
+                ; (define index (cdr pair))
+                (if (irregex-match-substring match name)
+                    name
+                    (loop (cdr pairs))
                 )
             )
-
-            #;(if (< text-index (string-length text))
-                (begin
-                    (define c (string-ref text text-index))
-                    (case c
-                        ((#\+ #\- #\< #\> #\. #\,) (set! text (string-append text c)))
-                        ((#\[)
-                            3
-                        )
-                        (else #f)
-                    )
-                )
-                '()
-            )
-
+            'unknown
         )
     )
 )
 
-(define (make-bf-parser lexer)
-    (define cur-group '())
-    (lexer 'get-token)
+(define (make-token token-string token-name)
     (make-object self
+        (method ('string) token-string)
+        (method ('name) token-name)
+    )
+)
+
+(define (make-bf-lexer text)
+
+    (define text-index 0)
+    (define token (make-token "" #f))
+
+    (define lexer (make-object self
+        (method ('tokens) tokens)
+        (method ('original-tokens) original-tokens)
+        (method ('token) token)
+        (method ('get-token)
+            (define match (irregex-search lexer-token-rx text text-index))
+            (define token-string "")
+            (define token-name 'unknown)
+            (when (irregex-match-data? match)
+                (set! token-string (irregex-match-substring match))
+                (set! token-name (lexer-find-match-name match))
+                (set! text-index (irregex-match-end-index match))
+            )
+            (set! token (make-token token-string token-name))
+            token
+        )
+    ))
+    (lexer 'get-token)
+    lexer
+)
+
+(define (make-term term-type term-value)
+    (define token #f)
+    (make-object self
+        (method ('type) term-type)
+        (method ('value) term-value)
+        (method ('set-token! new_token) (set! token new_token))
+        (method ('token) token)
+        (method ('push! value) (set! term-value (cons value term-value)))
+    )
+)
+
+(define (make-bf-parser lexer)
+    (define terms '())
+    (define cur-term #f)
+    (make-object self
+        (method ('push-cur-term!)
+            (when cur-term
+                (set! terms (cons cur-term terms))
+                (set! cur-term #f)
+            )
+        )
         (method ('parse)
+            (self 'parse-step!)
+            (self 'push-cur-term!)
+            (case (length terms)
+                ((0) (self 'make-term 'noop #f))
+                ((1) (car terms))
+                (else (self 'make-term 'concat terms))
+            )
+        )
+        (method ('make-term term-type term-value)
+            (define term (make-term term-type term-value))
+            (term 'set-token! (lexer 'token))
+            term
+        )
+        (method ('parse-step!)
             (define token (lexer 'token))
-            (lexer 'get-token)
-            (if (zero? (string-length token))
-                '()
-                (case (string-ref token 0)
-                    ((#\") 'string)
-                    ((#\;) 'comment)
+            (define token-string (token 'string))
+            (define token-name (token 'name))
+            (define looping #t)
+            (case token-name
+                (('bf-op)
+                    (when
+                        (not (and
+                            cur-term
+                            (equals? (cur-term 'type) 'bf-op)
+                        ))
+                        (self 'push-cur-term!)
+                        (set! cur-term (self 'make-term 'bf-op '()))
+                    )
+                    (cur-term 'push! (string->symbol token-string))
+                )
+                (('number)
+                    (assert (not cur-term))
+                    (set! cur-term (self 'make-term token-name (string->number token-string)))
+                )
+                (('bl-op)
+                    (case token-string
+                        (("=" "@" ":" "$")
+                            ;; TODO: "$" should be its own case
+                            (set! cur-term (self 'make-term 'apply (cur-term . (string->symbol token-string))))
+                        )
+                        (("(")
+                            (void)
+                            ; (define subterm (bf-parse ??? ))
+                        )
+                        ((")")
+                            (set! looping #f)
+                        )
+                        (else
+                            (assert #f)
+                        )
+                    )
+                )
+                (('name)
+                    (assert (not cur-term))
+                    (set! cur-term (self 'make-term token-name (string->symbol token-string)))
+                )
+                (('string)
+                    (assert (not cur-term))
+                    (set! cur-term (self 'make-term token-name token-string))
+                )
+                (('comment 'space)
+                    (self 'push-cur-term!)
+                )
+                (else
+                    (set! looping #f)
                 )
             )
-            (string-intersperse (lexer 'original-tokens) " ") ; debuuuuug lol
+            (lexer 'get-token)
+            (when looping (self 'parse-step!))
         )
     )
 )
