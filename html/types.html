@@ -1,0 +1,176 @@
+<html>
+<head>
+    <title>Brain Love - Data Types</title>
+</head>
+<body>
+    <h3>Data Types</h3>
+    <p>
+        
+    </p>
+    <h4>Objects</h4>
+    <p>
+        Everything in BL is an object.
+        <br>
+        Objects have properties and methods (which could be interpreted as all being methods).
+        <br>
+        Since BL values are immutable, objects can't be modified directly; instead, modified copies are created.
+        <br>
+        Getting a property: <code>p.x</code>
+        <br>
+        Setting a property: <code>p.(x=1) # returns a copy of p with x set to 1</code>
+        <br>
+        Setting a method: <code>p.self:(sum=self.x.add(self.y))</code>
+        <br>
+        Setting multiple properties and methods at once:
+    </p>
+
+<pre>p.self:(
+    x=1
+    y=2
+    sum=self.x.add(self.y)
+)</pre>
+
+    <p>
+        An empty object, <code>obj</code>, is provided. It can be used to create objects with only user-defined properties and methods: <code>obj.(x=1 y=2)</code>
+    </p>
+    <h4>BF Code</h4>
+    <p>
+        BF Code is a first-class datatype: <code>[-]+++&lt;&lt;&lt;++&gt;&gt;</code>
+        <br>
+        It supports concatenation: <code>[-] +++ &lt; # [-]+++&lt;</code>
+        <br>
+        It can be applied to arrays of integers: <code>[-&gt;+&gt;+&lt;&lt;]{^2 0 10} # {^0 2 12}</code>
+        <br>
+        It supports the following methods:
+    </p>
+    <h4>Booleans</h4>
+    <p>
+        The boolean values are <code>true</code> and <code>false</code>.
+        <br>
+        They are regular variables, and can be overwritten for a given scope: <code>(true=3 true) # 3</code>
+        <br>
+        Their values can be recovered via basic arithmetic: <code>true=1.eq(1) false=1.neq(1)</code>
+        <br>
+        Booleans support the following methods:
+    </p>
+    <ul>
+        <li>
+            Complement:
+            <br>
+            <code>true.not # false</code>
+        </li>
+        <li>
+            Conjunction:
+            <br>
+            <code>true.and(false) # false</code>
+        </li>
+        <li>
+            Disjunction:
+            <br>
+            <code>true.or(false) # true</code>
+        </li>
+    </ul>
+    <h4>Integers</h4>
+    <p>
+        BL supports integer literals such as <code>0</code>, <code>1</code>, <code>-1</code>, etc.
+        <br>
+        <code>-1</code>, <code>-2</code>, etc are literal values, but negation is not an operator:
+        <code>-x</code> represents the application of the BF program <code>-</code> to <code>x</code>.
+        <br>
+        Integers support the following methods:
+    </p>
+    <ul>
+        <li>
+            Negation:
+            <br>
+            <code>1.neg # -1</code>
+        </li>
+        <li>
+            Addition:
+            <br>
+            <code>1.add(2) # 3</code>
+        </li>
+        <li>
+            Subtraction:
+            <br>
+            <code>3.sub(2) # 1</code>
+        </li>
+        <li>
+            Multiplication:
+            <br>
+            <code>3.mul(2) # 6</code>
+        </li>
+        <li>
+            Division:
+            <br>
+            <code>7.div(3) # 2</code>
+        </li>
+        <li>
+            Modulus:
+            <br>
+            <code>7.mod(3) # 1</code>
+            <br>
+            <code>-1.mod(3) # 2</code>
+        </li>
+        <li>
+            Power (positive numbers only):
+            <br>
+            <code>2.pow(4) # 16</code>
+        </li>
+        <li>
+            Equality and inequality:
+            <br>
+            <code>2.eq(3) # false</code>
+            <br>
+            <code>2.neq(3) # true</code>
+        </li>
+        <li>
+            Comparisons:
+            <br>
+            <code>2.lt(3) # true</code>
+            <br>
+            <code>2.gt(3) # false</code>
+            <br>
+            <code>2.lte(3) # true</code>
+            <br>
+            <code>2.gte(3) # false</code>
+        </li>
+    </ul>
+    <h4>Arrays</h4>
+    <p>
+        Arrays are delimited by curly braces, and their elements separated by whitespace: <code>{1 2 3}</code>
+        <br>
+        Whitespace usually denotes concatenation, but can be recovered within an array literal by using parentheses: <code>{1 (&lt;&lt; x &gt;&gt;) 3}</code>
+        <br>
+        Arrays can be concatenated: <code>{1 2} {3 4} # {1 2 3 4}</code>
+        <br>
+        Arrays can have one or zero pointers, in which case they are referred to as tapes: <code>{0 ^0 10 5}</code>
+        <br>
+        Arrays support the following methods:
+    </p>
+    <h4>Lists</h4>
+    <p>
+        Lists can be created from arrays: <code>list{1 2 3}</code>
+        <br>
+        Lists support the following methods:
+    </p>
+    <h4>Dicts</h4>
+    <p>
+        Dicts can be created from arrays: <code>dict{"a" 1 "b" 2 "c" 3}</code>
+        <br>
+        Dicts support the following methods:
+    </p>
+    <h4>Characters and Strings</h4>
+    <p>
+        Characters are delimited by apostrophes: <code>'a'</code>
+        <br>
+        The apostrophe can be escaped with a backslash: <code>'\''</code>
+        <br>
+        Strings are delimited by quotes: <code>&quot;Hello&quot;</code>
+        <br>
+        Quotes can be escaped with a backslash: <code>&quot;The \&quot; character can be escaped.&quot;</code>
+        <br>
+        Strings are equivalent to arrays of characters: <code>&quot;abc&quot; # {'a' 'b' 'c'}</code>
+    </p>
+</body>
+</html>
