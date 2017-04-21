@@ -35,11 +35,14 @@
     </p>
     <h4>BF Code</h4>
     <p>
-        BF Code is a first-class datatype: <code>[-]+++&lt;&lt;&lt;++&gt;&gt;</code>
+        BF Code is a first-class datatype represented by unbroken series of BF instructions: <code>[-]+++&lt;&lt;&lt;++&gt;&gt;</code>
         <br>
         It supports concatenation: <code>[-] +++ &lt; # [-]+++&lt;</code>
         <br>
-        It can be applied to arrays of integers: <code>[-&gt;+&gt;+&lt;&lt;]{^2 0 10} # {^0 2 12}</code>
+        It can be applied to tapes: <code>[-&gt;+&gt;+&lt;&lt;]{^2 0 10} # {^0 2 12}</code>
+        <br>
+        By default, the BF instructions <code>,</code> and <code>.</code> use standard input/output.
+        However, they can be redirected to arrays: <code>([,.]).output_array.input_array"Hello\0"{^0} # {^'\0'}.(out="Hello\0")</code>
         <br>
         It supports the following methods:
     </p>
@@ -68,6 +71,13 @@
             Disjunction:
             <br>
             <code>true.or(false) # true</code>
+        </li>
+        <li>
+            Equality and inequality:
+            <br>
+            <code>true.eq(false) # false</code>
+            <br>
+            <code>true.neq(false) # true</code>
         </li>
     </ul>
     <h4>Integers</h4>
@@ -166,11 +176,11 @@
         <br>
         The apostrophe can be escaped with a backslash: <code>'\''</code>
         <br>
-        Strings are delimited by quotes: <code>&quot;Hello&quot;</code>
+        Strings are delimited by quotes: <code>"Hello"</code>
         <br>
-        Quotes can be escaped with a backslash: <code>&quot;The \&quot; character can be escaped.&quot;</code>
+        Quotes can be escaped with a backslash: <code>"The \" character can be escaped."</code>
         <br>
-        Strings are equivalent to arrays of characters: <code>&quot;abc&quot; # {'a' 'b' 'c'}</code>
+        Strings are equivalent to arrays of characters: <code>"abc" # {'a' 'b' 'c'}</code>
     </p>
 </body>
 </html>
