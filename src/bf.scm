@@ -11,6 +11,7 @@
 
 
 (define DEFAULT-STACK-SIZE 30000)
+(define DEFAULT-STACK-CHUNK-SIZE 1000)
 
 
 (define (make-bf-state)
@@ -18,12 +19,39 @@
     (define cp 0)
     (define sp 0)
     (define stack (make-vector stack-size 0))
+    (define (cell-dec cell-value)
+        (modulo (- cell-value 1) 256)
+    )
+    (define (cell-inc cell-value)
+        (modulo (+ cell-value 1) 256)
+    )
     (make-object self
         (method ('cp) cp)
         (method ('cp= val) (set! cp val))
         (method ('sp) sp)
         (method ('sp= val) (set! sp val))
         (method ('stack) stack)
+        (method ('<)
+            (set! sp (- sp 1))
+            (when (< sp 0)
+                (set! sp (+ sp DEFAULT-STACK-CHUNK-SIZE))
+                (set! stack-size (+ stack-size DEFAULT-STACK-CHUNK-SIZE))
+                (vector-resize stack stack-size)
+            )
+        )
+        (method ('>)
+            (set! sp (+ sp 1))
+            (when (>= sp stack-size)
+                (set! stack-size (+ stack-size DEFAULT-STACK-CHUNK-SIZE))
+                (vector-resize stack stack-size)
+            )
+        )
+        (method ('-)
+            (vector-set! stack sp (cell-dec (vector-ref stack sp)))
+        )
+        (method ('+)
+            (vector-set! stack sp (cell-inc (vector-ref stack sp)))
+        )
     )
 )
 
@@ -31,7 +59,7 @@
 (define lexer-token-rx
     (irregex '
         (or
-            (=> bf-op ("+-<>.,"))
+            (=> bf-op (* ("+-<>.,")))
             (=> bl-op ("()$:@="))
             (=> space (+ space))
             (=> number (+ digit))
